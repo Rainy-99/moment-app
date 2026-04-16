@@ -54,7 +54,7 @@ export default function RelationScreen() {
         >
           <SectionTitle
             title="關聯"
-            subtitle="標籤與地圖兩個區塊。預設停在 Tag。"
+            subtitle="看看你的卡片之間有哪些有趣的關聯吧！"
           />
           <SegmentedControl
             value={segment}
@@ -99,9 +99,6 @@ export default function RelationScreen() {
           ) : (
             <View style={styles.emptyBox}>
               <Text style={styles.emptyText}>尚未開放，敬請期待</Text>
-              <Text style={styles.emptySub}>
-                Map 區塊先保留，之後可以接地圖、關聯視覺化或節點圖。
-              </Text>
             </View>
           )}
         </ScrollView>

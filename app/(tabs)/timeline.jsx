@@ -160,7 +160,7 @@ export default function TimelineScreen() {
         <View style={styles.content}>
           <SectionTitle
             title="時間軸"
-            subtitle="依新增時間排序，最新在最上面。"
+            subtitle="回顧過去，看看生活中有哪些值得被記錄的時刻吧。"
           />
           <SearchBar
             value={searchDate}

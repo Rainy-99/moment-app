@@ -27,9 +27,9 @@ export const createSeedCards = () => {
     makeCard({
       id: `card-${toDateKey(today)}-1`,
       createdAt: new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate(),
+        yesterday.getFullYear(),
+        yesterday.getMonth(),
+        yesterday.getDate(),
         9,
         30,
       ).toISOString(),
@@ -39,9 +39,9 @@ export const createSeedCards = () => {
     makeCard({
       id: `card-${toDateKey(today)}-2`,
       createdAt: new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate(),
+        yesterday.getFullYear(),
+        yesterday.getMonth(),
+        yesterday.getDate(),
         10,
         45,
       ).toISOString(),
@@ -51,9 +51,9 @@ export const createSeedCards = () => {
     makeCard({
       id: `card-${toDateKey(today)}-3`,
       createdAt: new Date(
-        yesterday.getFullYear(),
-        yesterday.getMonth(),
-        yesterday.getDate(),
+        twoDaysAgo.getFullYear(),
+        twoDaysAgo.getMonth(),
+        twoDaysAgo.getDate(),
         22,
         10,
       ).toISOString(),
@@ -64,9 +64,9 @@ export const createSeedCards = () => {
     makeCard({
       id: `card-${toDateKey(yesterday)}-1`,
       createdAt: new Date(
-        yesterday.getFullYear(),
-        yesterday.getMonth(),
-        yesterday.getDate(),
+        threeDaysAgo.getFullYear(),
+        threeDaysAgo.getMonth(),
+        threeDaysAgo.getDate(),
         18,
         5,
       ).toISOString(),
@@ -140,9 +140,9 @@ export const createSeedCards = () => {
     makeCard({
       id: `card-${toDateKey(today)}-multi-tag`,
       createdAt: new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate(),
+        yesterday.getFullYear(),
+        yesterday.getMonth(),
+        yesterday.getDate(),
         15,
         30,
       ).toISOString(),

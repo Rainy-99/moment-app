@@ -10,7 +10,21 @@
       "expo-router"
     ],
     "expo": {
-    "icon": "../assets/icon.png"
-    }
+      "icon": "./assets/icon.png"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8a713fb8-ba43-4b10-b30c-598be8dd2c99"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8a713fb8-ba43-4b10-b30c-598be8dd2c99"
+    },
+    "android": {},
+    "ios": {}
   }
 }

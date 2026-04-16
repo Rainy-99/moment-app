@@ -64,19 +64,30 @@ export default function RichCardEditor({
     editorRef.current?.setContentHTML(html);
   };
 
+  // 🔥 重點：base64 image
   const insertImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaType.Images,
-      quality: 0.85,
+      mediaTypes: ['images'],
+      quality: 0.5,
+      base64: true,
     });
 
     if (result.canceled || !result.assets?.length) return;
 
-    const uri = result.assets[0].uri;
-    const nextImages = [...currentImages, uri];
+    const asset = result.assets[0];
+
+    if (!asset.base64) {
+      console.warn("No base64 data");
+      return;
+    }
+
+    const base64 = `data:image/jpeg;base64,${asset.base64}`;
+
+    const nextImages = [...currentImages, base64];
     onChangeImages(nextImages);
 
-    const html = `${card.contentHtml || ""}<p><img src="${uri}" style="max-width:100%;border-radius:16px;" /></p>`;
+    const html = `${card.contentHtml || ""}<p><img src="${base64}" style="max-width:100%;border-radius:16px;" /></p>`;
+
     onChangeHtml(html);
     editorRef.current?.setContentHTML(html);
     pushHistory(html);
@@ -84,7 +95,7 @@ export default function RichCardEditor({
 
   return (
     <View style={styles.editorWrap}>
-      {/* Header with close button */}
+      {/* Header */}
       <View style={styles.topRow}>
         <View style={{ flex: 1 }} />
         <Pressable onPress={onCancel} style={styles.cancelBtn}>
@@ -130,7 +141,7 @@ export default function RichCardEditor({
         }}
       />
 
-      {/* Inline tag selector */}
+      {/* Tags */}
       <TagSelector
         cards={cards}
         selectedTags={currentTags}
@@ -139,6 +150,7 @@ export default function RichCardEditor({
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   editorWrap: {
     backgroundColor: colors.card,
