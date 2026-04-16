@@ -13,7 +13,7 @@ export default function AppHeader({ dateLabel, streak, total }) {
             <MaterialCommunityIcons
               name="fire"
               color={colors.textPrimary}
-              size={16}
+              size={20}
             />{" "}
             {streak}
           </Text>
@@ -21,7 +21,7 @@ export default function AppHeader({ dateLabel, streak, total }) {
             <MaterialCommunityIcons
               name="card-multiple-outline"
               color={colors.textPrimary}
-              size={16}
+              size={20}
             />{" "}
             {total}
           </Text>
@@ -34,9 +34,8 @@ export default function AppHeader({ dateLabel, streak, total }) {
 const styles = StyleSheet.create({
   wrap: {
     backgroundColor: colors.header,
-    paddingTop: 20,
-    paddingBottom: 18,
-    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 0,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
@@ -45,7 +44,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 16,
     fontWeight: '700',
-    marginBottom: 8,
+    marginBottom: 16,
   },
   statsRow: {
     flexDirection: 'row',

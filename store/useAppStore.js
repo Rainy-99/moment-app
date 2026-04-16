@@ -1,10 +1,11 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createSeedCards } from '../utils/seed';
-import { parseHtmlToText } from '../utils/dates';
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createSeedCards } from "../utils/seed";
+import { parseHtmlToText } from "../utils/dates";
 
-const createId = () => `card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const createId = () =>
+  `card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 const nowISO = () => new Date().toISOString();
 
@@ -14,7 +15,7 @@ const hydrateNewCard = () => {
     id: createId(),
     createdAt,
     updatedAt: createdAt,
-    contentHtml: '',
+    contentHtml: "",
     tags: [],
     images: [],
   };
@@ -27,8 +28,8 @@ export const useAppStore = create(
       editingCardId: null,
       expandedCardId: null,
       deleteTargetId: null,
-      relationQuery: '',
-      timelineQuery: '',
+      relationQuery: "",
+      timelineQuery: "",
       timelinePickerVisible: false,
 
       createDraftCard: () => {
@@ -41,7 +42,8 @@ export const useAppStore = create(
         return card.id;
       },
 
-      openEditor: (cardId) => set({ editingCardId: cardId, expandedCardId: cardId }),
+      openEditor: (cardId) =>
+        set({ editingCardId: cardId, expandedCardId: cardId }),
 
       closeEditor: () => set({ editingCardId: null }),
 
@@ -49,7 +51,10 @@ export const useAppStore = create(
         const card = get().cards.find((item) => item.id === cardId);
         if (!card) return;
 
-        const isEmpty = !parseHtmlToText(card.contentHtml) && card.tags.length === 0 && card.images.length === 0;
+        const isEmpty =
+          !parseHtmlToText(card.contentHtml) &&
+          card.tags.length === 0 &&
+          card.images.length === 0;
         if (isEmpty) {
           get().deleteCard(cardId);
         }
@@ -83,8 +88,10 @@ export const useAppStore = create(
       deleteCard: (cardId) => {
         set((state) => ({
           cards: state.cards.filter((card) => card.id !== cardId),
-          editingCardId: state.editingCardId === cardId ? null : state.editingCardId,
-          expandedCardId: state.expandedCardId === cardId ? null : state.expandedCardId,
+          editingCardId:
+            state.editingCardId === cardId ? null : state.editingCardId,
+          expandedCardId:
+            state.expandedCardId === cardId ? null : state.expandedCardId,
           deleteTargetId: null,
         }));
       },
@@ -103,10 +110,13 @@ export const useAppStore = create(
 
       setTimelineQuery: (text) => set({ timelineQuery: text }),
 
-      setTimelinePickerVisible: (visible) => set({ timelinePickerVisible: visible }),
+      setTimelinePickerVisible: (visible) =>
+        set({ timelinePickerVisible: visible }),
+
+      setTagPickerModalOpen: (open) => set({ tagPickerModalOpen: open }),
 
       ensureTagExists: (tagName) => {
-        const clean = tagName.trim().replace(/^#/, '');
+        const clean = tagName.trim().replace(/^#/, "");
         if (!clean) return;
         const cards = get().cards;
         const exists = cards.some((card) => card.tags.includes(clean));
@@ -118,19 +128,59 @@ export const useAppStore = create(
           cards: [card, ...state.cards],
         }));
       },
+
+      deleteTag: (tagName) => {
+        const clean = tagName.trim().replace(/^#/, "");
+        if (!clean) return;
+
+        set((state) => ({
+          cards: state.cards
+            .map((card) => {
+              // Remove tag from card's tags array
+              const filteredTags = card.tags.filter((t) => t !== clean);
+              return {
+                ...card,
+                tags: filteredTags,
+              };
+            })
+            // Remove cards that have no content and no tags after deletion
+            .filter((card) => {
+              const hasContent =
+                card.contentHtml && card.contentHtml.trim() !== "";
+              const hasTags = card.tags.length > 0;
+              const hasImages = card.images.length > 0;
+              return hasContent || hasTags || hasImages;
+            }),
+        }));
+      },
+
+      resetUIState: () =>
+        set({
+          editingCardId: null,
+          expandedCardId: null,
+          deleteTargetId: null,
+          timelinePickerVisible: false,
+        }),
     }),
     {
-      name: 'card-diary-storage',
+      name: "moment-storage",
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         cards: state.cards,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return;
-        if (!state.cards || state.cards.length === 0) {
+
+        const todayKey = toDateKey(new Date());
+
+        const hasTodayCard = state.cards?.some(
+          (c) => toDateKey(c.createdAt) === todayKey,
+        );
+
+        if (!hasTodayCard) {
           state.cards = createSeedCards();
         }
       },
-    }
-  )
+    },
+  ),
 );

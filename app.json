@@ -10,7 +10,7 @@
       "expo-router"
     ],
     "expo": {
-    "icon": "./assets/icon.png"
+    "icon": "../assets/icon.png"
     }
   }
 }

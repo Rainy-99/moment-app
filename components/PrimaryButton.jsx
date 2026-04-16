@@ -26,6 +26,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
     elevation: 2,
+    marginVertical: 6,
   },
   inner: {
     flexDirection: 'row',

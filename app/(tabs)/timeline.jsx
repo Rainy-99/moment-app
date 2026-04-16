@@ -1,25 +1,38 @@
-import { useMemo, useRef, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, SectionList, useWindowDimensions } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import Screen from '../../components/Screen';
-import AppHeader from '../../components/AppHeader';
-import SectionTitle from '../../components/SectionTitle';
-import SearchBar from '../../components/SearchBar';
-import CardItem from '../../components/CardItem';
-import SwipeDeleteRow from '../../components/SwipeDeleteRow';
-import ConfirmSheet from '../../components/ConfirmSheet';
-import { useAppStore } from '../../store/useAppStore';
-import { formatSearchDate, groupByDateKey, toHumanDate, calcStreak } from '../../utils/dates';
-import { colors } from '../../utils/colors';
+import { useMemo, useRef, useEffect, useState, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  SectionList,
+  useWindowDimensions,
+} from "react-native";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import Screen from "../../components/Screen";
+import AppHeader from "../../components/AppHeader";
+import SectionTitle from "../../components/SectionTitle";
+import SearchBar from "../../components/SearchBar";
+import CardItem from "../../components/CardItem";
+import TimelineCard from "../../components/TimelineCard";
+import SwipeDeleteRow from "../../components/SwipeDeleteRow";
+import { useAppStore } from "../../store/useAppStore";
+import {
+  formatSearchDate,
+  groupByDateKey,
+  toHumanDate,
+  calcStreak,
+} from "../../utils/dates";
+import { colors } from "../../utils/colors";
+import ScreenWrapper from "../../components/ScreenWrapper";
+import CardEditOverlay from "../../components/CardEditOverlay";
+
 
 export default function TimelineScreen() {
   const cards = useAppStore((s) => s.cards);
   const { width } = useWindowDimensions();
   const editingCardId = useAppStore((s) => s.editingCardId);
   const expandedCardId = useAppStore((s) => s.expandedCardId);
-  const setDeleteTargetId = useAppStore((s) => s.setDeleteTargetId);
-  const clearDeleteTargetId = useAppStore((s) => s.clearDeleteTargetId);
-  const deleteTargetId = useAppStore((s) => s.deleteTargetId);
+  const deleteCard = useAppStore((s) => s.deleteCard);
   const openEditor = useAppStore((s) => s.openEditor);
   const closeEditor = useAppStore((s) => s.closeEditor);
   const cancelDraftIfEmpty = useAppStore((s) => s.cancelDraftIfEmpty);
@@ -27,27 +40,59 @@ export default function TimelineScreen() {
   const updateCardTags = useAppStore((s) => s.updateCardTags);
   const updateCardImages = useAppStore((s) => s.updateCardImages);
   const toggleExpandedCard = useAppStore((s) => s.toggleExpandedCard);
-  const [searchDate, setSearchDate] = useState('');
+  const resetUIState = useAppStore((s) => s.resetUIState);
+  const [searchDate, setSearchDate] = useState("");
   const [pickerVisible, setPickerVisible] = useState(false);
   const listRef = useRef(null);
 
   const sections = useMemo(() => groupByDateKey(cards), [cards]);
   const streak = useMemo(() => calcStreak(cards), [cards]);
 
+  // Map each card to its section info (section index, item index, date label)
+  const cardSectionMap = useMemo(() => {
+    const map = new Map();
+    sections.forEach((section, sectionIndex) => {
+      section.data.forEach((card, itemIndex) => {
+        map.set(card.id, {
+          sectionIndex,
+          itemIndex,
+          isFirst: itemIndex === 0,
+          isLast: itemIndex === section.data.length - 1,
+          dateLabel: section.dateLabel,
+        });
+      });
+    });
+    return map;
+  }, [sections]);
+
   useEffect(() => {
     if (!searchDate) return;
-    const index = sections.findIndex((section) => section.dateKey === searchDate);
+    const index = sections.findIndex(
+      (section) => section.dateKey === searchDate,
+    );
     if (index >= 0) {
       requestAnimationFrame(() => {
-        listRef.current?.scrollToLocation({ sectionIndex: index, itemIndex: 0, viewPosition: 0 });
+        listRef.current?.scrollToLocation({
+          sectionIndex: index,
+          itemIndex: 0,
+          viewPosition: 0,
+        });
       });
     }
   }, [searchDate, sections]);
 
+
   const today = new Date();
 
+  // Reset UI state when screen gains focus
+  useFocusEffect(
+    useCallback(() => {
+      resetUIState();
+    }, [resetUIState]),
+  );
+
   const handlePick = (event, date) => {
-    if (event.type === 'dismissed') {
+    if (event.type === "dismissed") {
       setPickerVisible(false);
       return;
     }
@@ -58,80 +103,105 @@ export default function TimelineScreen() {
     setPickerVisible(false);
   };
 
-  const renderCard = ({ item }) => (
-    <SwipeDeleteRow key={item.id} onDelete={() => setDeleteTargetId(item.id)}>
-      <CardItem
-        card={item}
-        cards={cards}
-        width={width}
-        isEditing={editingCardId === item.id}
-        isExpanded={expandedCardId === item.id}
-        onPress={() => {}}
-        onDoublePress={() => openEditor(item.id)}
-        onCancelEdit={() => {
-          closeEditor();
-          cancelDraftIfEmpty(item.id);
-        }}
-        onChangeHtml={(html) => updateCardContent(item.id, html)}
-        onChangeTags={(tags) => updateCardTags(item.id, tags)}
-        onChangeImages={(images) => updateCardImages(item.id, images)}
-        onToggleExpanded={() => toggleExpandedCard(item.id)}
-      />
-    </SwipeDeleteRow>
-  );
+  const renderCard = ({ item }) => {
+    const sectionInfo = cardSectionMap.get(item.id);
+    if (!sectionInfo) return null;
+
+    const isEditing = editingCardId === item.id;
+
+    return (
+      <TimelineCard
+        key={item.id}
+        isFirst={sectionInfo.isFirst}
+        isLast={sectionInfo.isLast}
+        dateLabel={sectionInfo.dateLabel}
+      >
+        <View style={{ marginBottom: 12 }}>
+          <SwipeDeleteRow
+            onDelete={() => deleteCard(item.id)}
+            confirmTitle="是否要刪除卡片"
+            confirmMessage="這張卡片會從所有頁面同步移除。"
+            onDeleteType="card"
+          >
+            {isEditing && (
+              <CardEditOverlay isEditing onExitEdit={closeEditor} />
+            )}
+            <CardItem
+              card={item}
+              cards={cards}
+              width={width}
+              isEditing={isEditing}
+              isExpanded={expandedCardId === item.id}
+              onPress={() => {}}
+              onDoublePress={() => openEditor(item.id)}
+              onCancelEdit={() => {
+                closeEditor();
+                cancelDraftIfEmpty(item.id);
+              }}
+              onChangeHtml={(html) => updateCardContent(item.id, html)}
+              onChangeTags={(tags) => updateCardTags(item.id, tags)}
+              onChangeImages={(images) => updateCardImages(item.id, images)}
+              onToggleExpanded={() => toggleExpandedCard(item.id)}
+            />
+          </SwipeDeleteRow>
+        </View>
+      </TimelineCard>
+    );
+  };
 
   return (
     <Screen>
-      <AppHeader dateLabel={toHumanDate(today)} streak={streak} total={cards.length} />
-      <View style={styles.content}>
-        <SectionTitle title="時間軸" subtitle="依新增時間排序，最新在最上面。" />
-        <SearchBar
-          value={searchDate}
-          onChangeText={setSearchDate}
-          placeholder="搜尋日期"
-          onPressRightIcon={() => setPickerVisible(true)}
-          rightIcon="calendar-month"
+      <ScreenWrapper>
+        <AppHeader
+          dateLabel={toHumanDate(today)}
+          streak={streak}
+          total={cards.length}
         />
-
-        <SectionList
-          ref={listRef}
-          sections={sections}
-          keyExtractor={(item) => item.id}
-          renderSectionHeader={({ section }) => (
-            <Text style={styles.sectionHeader}>{section.dateLabel}</Text>
-          )}
-          renderItem={renderCard}
-          stickySectionHeadersEnabled={false}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <View style={styles.emptyBox}>
-              <Text style={styles.emptyText}>目前還沒有卡片</Text>
-              <Text style={styles.emptySub}>回首頁新增第一張卡片後，時間軸會自動出現。</Text>
-            </View>
-          }
-        />
-
-        {pickerVisible ? (
-          <View style={styles.pickerWrap}>
-            <DateTimePicker value={new Date()} mode="date" display="spinner" onChange={handlePick} />
+        <View style={styles.content}>
+          <SectionTitle
+            title="時間軸"
+            subtitle="依新增時間排序，最新在最上面。"
+          />
+          <SearchBar
+            value={searchDate}
+            onChangeText={setSearchDate}
+            placeholder="搜尋日期"
+            onPressRightIcon={() => setPickerVisible(true)}
+            rightIcon="calendar-month"
+          />
+          <View style={{ flex: 1 }}>
+            <View style={styles.globalLine} />
+            <SectionList
+              ref={listRef}
+              sections={sections}
+              keyExtractor={(item) => item.id}
+              renderSectionHeader={() => null}
+              renderItem={renderCard}
+              stickySectionHeadersEnabled={false}
+              contentContainerStyle={styles.list}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={styles.emptyBox}>
+                  <Text style={styles.emptyText}>目前還沒有卡片</Text>
+                  <Text style={styles.emptySub}>
+                    回首頁新增第一張卡片後，時間軸會自動出現。
+                  </Text>
+                </View>
+              }
+            />
           </View>
-        ) : null}
-      </View>
-
-      <ConfirmSheet
-        visible={Boolean(deleteTargetId)}
-        title="是否要刪除卡片"
-        message="這張卡片會從所有頁面同步移除。"
-        confirmText="刪除"
-        cancelText="取消"
-        onConfirm={() => {
-          if (deleteTargetId) {
-            useAppStore.getState().deleteCard(deleteTargetId);
-          }
-        }}
-        onCancel={clearDeleteTargetId}
-      />
+          {pickerVisible ? (
+            <View style={styles.pickerWrap}>
+              <DateTimePicker
+                value={new Date()}
+                mode="date"
+                display="spinner"
+                onChange={handlePick}
+              />
+            </View>
+          ) : null}
+        </View>
+      </ScreenWrapper>
     </Screen>
   );
 }
@@ -146,14 +216,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 130,
   },
-  sectionHeader: {
-    color: colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
-    marginTop: 12,
-    marginBottom: 10,
-    paddingLeft: 4,
-  },
   emptyBox: {
     backgroundColor: colors.card,
     borderRadius: 22,
@@ -165,7 +227,7 @@ const styles = StyleSheet.create({
   emptyText: {
     color: colors.textPrimary,
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: "800",
     marginBottom: 6,
   },
   emptySub: {
@@ -174,13 +236,21 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   pickerWrap: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
     backgroundColor: colors.card,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    overflow: 'hidden',
+    overflow: "hidden",
+  },
+  globalLine: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 18, // 🔥 對齊 timeline column 中心
+    width: 2,
+    backgroundColor: colors.divider,
   },
 });

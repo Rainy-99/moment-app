@@ -21,7 +21,12 @@ const tabOptions = {
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={tabOptions}>
+    <Tabs
+      screenOptions={{
+        ...tabOptions,
+        animation: "shift", 
+      }}
+    >
       <Tabs.Screen
         name="relation"
         options={{
@@ -45,6 +50,7 @@ export default function TabsLayout() {
           ),
         }}
       />
+
       <Tabs.Screen
         name="timeline"
         options={{
