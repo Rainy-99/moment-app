@@ -29,7 +29,7 @@ export const createSeedCards = () => {
     makeCard({
       id: `card-${toDateKey(today)}-2`,
       createdAt: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 10, 45, 0, 0).toISOString(),
-      contentHtml: '<p>Duolingo 1000 天紀錄！我還是常常卡關，但有在前進。</p>',
+      contentHtml: '<p>Duolingo 1000 天紀錄！我還是常常卡關，但有在進步。</p>',
       tags: ['Duo'],
       images: [],
     }),
@@ -50,7 +50,7 @@ export const createSeedCards = () => {
     makeCard({
       id: `card-${toDateKey(lastYearSameDay)}-1`,
       createdAt: new Date(lastYearSameDay.getFullYear(), lastYearSameDay.getMonth(), lastYearSameDay.getDate(), 14, 0, 0, 0).toISOString(),
-      contentHtml: '<p>去年今天，我好像還在煩考試。現在回頭看，真的過得很快。</p>',
+      contentHtml: '<p>期中大爆炸，好多事情擠在一起。</p>',
       tags: ['心事'],
       images: [],
     }),

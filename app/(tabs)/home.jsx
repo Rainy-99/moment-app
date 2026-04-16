@@ -91,14 +91,20 @@ export default function HomeScreen() {
 
   return (
     <Screen>
-      <AppHeader dateLabel={dateLabel} streak={streak} total={total} />
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <SectionTitle
-          title="今天"
-          subtitle="用一張卡片，把生活慢慢留回來"
-        />
+        <AppHeader dateLabel={dateLabel} streak={streak} total={total} />
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <SectionTitle title="今天" subtitle="用一張卡片，把生活慢慢留回來" />
 
-        <PrimaryButton title="新增卡片" onPress={handleAdd} icon="plus-circle-outline" />
+        <PrimaryButton
+          title="新增卡片"
+          onPress={handleAdd}
+          icon="plus-circle-outline"
+        />
 
         <View style={{ height: 20 }} />
 
@@ -107,7 +113,9 @@ export default function HomeScreen() {
         ) : (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyText}>今天還沒有新卡片</Text>
-            <Text style={styles.emptySub}>點一下上面的按鈕，先留下一張空白卡片。</Text>
+            <Text style={styles.emptySub}>
+              點一下上面的按鈕，先留下一張空白卡片。
+            </Text>
           </View>
         )}
 
@@ -123,7 +131,9 @@ export default function HomeScreen() {
         ) : (
           <View style={styles.emptyBox}>
             <Text style={styles.emptyText}>去年的今天，還沒有留下記錄</Text>
-            <Text style={styles.emptySub}>從今天開始，慢慢累積會越來越完整。</Text>
+            <Text style={styles.emptySub}>
+              從今天開始，慢慢累積會越來越完整。
+            </Text>
           </View>
         )}
 

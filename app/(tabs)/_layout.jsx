@@ -23,11 +23,25 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={tabOptions}>
       <Tabs.Screen
+        name="relation"
+        options={{
+          title: "關聯",
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons
+              name="graph-outline"
+              color={color}
+              size={size}
+            />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
         name="home"
         options={{
           title: "首頁",
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="pound" color={color} size={size} />
+            <MaterialCommunityIcons name="home" color={color} size={size} />
           ),
         }}
       />
@@ -38,19 +52,6 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons
               name="calendar-clock"
-              color={color}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="relation"
-        options={{
-          title: "關聯",
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons
-              name="graph-outline"
               color={color}
               size={size}
             />

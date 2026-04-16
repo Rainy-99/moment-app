@@ -1,14 +1,32 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../utils/colors';
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AppHeader({ dateLabel, streak, total }) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.date}>{dateLabel}</Text>
-      <View style={styles.statsRow}>
-        <Text style={styles.stat}>🔥 {streak}</Text>
-        <Text style={styles.stat}>▣ {total}</Text>
-      </View>
+      <SafeAreaView>
+        <Text style={styles.date}>{dateLabel}</Text>
+        <View style={styles.statsRow}>
+          <Text style={styles.stat}>
+            <MaterialCommunityIcons
+              name="fire"
+              color={colors.textPrimary}
+              size={16}
+            />{" "}
+            {streak}
+          </Text>
+          <Text style={styles.stat}>
+            <MaterialCommunityIcons
+              name="card-multiple-outline"
+              color={colors.textPrimary}
+              size={16}
+            />{" "}
+            {total}
+          </Text>
+        </View>
+      </SafeAreaView>
     </View>
   );
 }
