@@ -1,0 +1,15 @@
+export const colors = {
+  background: '#F6F3EE',
+  header: '#DFF2FC',
+  card: '#FFFFFF',
+  divider: '#E5E5E5',
+  textPrimary: '#3B3B3B',
+  textSecondary: '#A4A4A4',
+  icon: '#6B6B6B',
+  accent: '#F4BE1A',
+  accentDark: '#E2A800',
+  danger: '#E85D5D',
+  success: '#4CAF50',
+  chip: '#EFE7D2',
+  chipActive: '#FFF2C8',
+};

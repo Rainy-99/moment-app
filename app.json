@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Moment",
+    "slug": "moment",
+    "scheme": "moment",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router"
+    ],
+    "expo": {
+    "icon": "./assets/icon.png"
+    }
+  }
+}
